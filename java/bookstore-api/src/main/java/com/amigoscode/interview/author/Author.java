@@ -36,7 +36,7 @@ public class Author {
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "author")
-    @JsonIgnoreProperties({"author", "reviews"})
+    @JsonIgnoreProperties({"author", "reviews", "categories"})
     private List<Book> books = new ArrayList<>();
 
 }

@@ -1,14 +1,15 @@
 package com.amigoscode.interview.book;
 
+import com.amigoscode.interview.book.data.BookCreationRequest;
+import com.amigoscode.interview.stats.StatsService;
+import com.amigoscode.interview.stats.data.StatisticsResponse;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -17,21 +18,25 @@ import java.util.List;
 public class BookController {
 
     private final BookService bookService;
+    private final StatsService statsService;
 
-    public BookController(BookService bookService) {
+    public BookController(BookService bookService, StatsService statsService) {
         this.bookService = bookService;
+        this.statsService = statsService;
     }
 
     // Returns entities directly — no DTOs (intentional issue)
     @GetMapping
-    public ResponseEntity<List<Book>> getAllBooks() {
-        return ResponseEntity.ok(bookService.getAllBooks());
+    public ResponseEntity<Page<Book>> getAllBooks(
+            @PageableDefault(page = 0,size = 10, sort = "id") Pageable pageable
+    ) {
+        return ResponseEntity.ok(bookService.getAllBooks(pageable));
     }
 
     // No input validation (intentional issue)
     @PostMapping
-    public ResponseEntity<Book> createBook(@RequestBody Book book) {
-        Book created = bookService.createBook(book);
+    public ResponseEntity<Book> createBook(@RequestBody @Valid BookCreationRequest bookCreationRequest) {
+        Book created = bookService.createBook(bookCreationRequest);
         return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
@@ -41,6 +46,24 @@ public class BookController {
         return ResponseEntity.noContent().build();
     }
 
-    // NOTE: GET /api/books/{id} is intentionally missing — interview task #1
+    @GetMapping("/{id}")
+    public ResponseEntity<Book> getBook(@PathVariable Long id) {
+             return ResponseEntity.ok(bookService.getBookById(id));
+    }
 
+    @GetMapping("/search")
+    public ResponseEntity<List<Book>> searchBooks(
+            @RequestParam(required = false) String title,
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String authorName
+    ) {
+        return ResponseEntity.ok(bookService.searchBooks(title, genre, authorName));
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<StatisticsResponse> getStats() {
+        return ResponseEntity.ok(
+                statsService.getAggregatedStatistics()
+        );
+    }
 }

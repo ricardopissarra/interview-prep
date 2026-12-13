@@ -1,5 +1,8 @@
 package com.amigoscode.interview.author;
 
+import com.amigoscode.interview.exception.ConstraintViolationException;
+import com.amigoscode.interview.exception.ResourceNotFoundException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -20,7 +23,7 @@ public class AuthorService {
 
     public Author getAuthorById(Long id) {
         return authorRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Author not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Author not found with id: " + id));
     }
 
     public Author createAuthor(Author author) {
@@ -37,7 +40,11 @@ public class AuthorService {
 
     public void deleteAuthor(Long id) {
         Author author = getAuthorById(id);
-        authorRepository.delete(author);
+        try {
+            authorRepository.delete(author);
+        } catch (DataIntegrityViolationException e) {
+            throw new ConstraintViolationException("Unable to delete author, because it has books associated", e);
+        }
     }
 
 }

@@ -2,19 +2,14 @@ package com.amigoscode.interview.review;
 
 import com.amigoscode.interview.book.Book;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "reviews")
@@ -38,7 +33,12 @@ public class Review {
 
     @ManyToOne
     @JoinColumn(name = "book_id")
-    @JsonIgnoreProperties({"reviews", "author"})
+    @JsonIgnoreProperties({"reviews", "author", "categories"})
     private Book book;
+
+    @PrePersist
+    public void prePersist() {
+        createdAt = LocalDateTime.now(ZoneId.systemDefault());
+    }
 
 }

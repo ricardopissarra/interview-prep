@@ -34,7 +34,28 @@ INSERT INTO reviews (id, reviewer_name, content, rating, created_at, book_id) VA
 INSERT INTO reviews (id, reviewer_name, content, rating, created_at, book_id) VALUES (14, 'Noah Clark', 'The social commentary is sharp and still resonates.', 4, '2024-08-10T16:00:00', 9);
 INSERT INTO reviews (id, reviewer_name, content, rating, created_at, book_id) VALUES (15, 'Olivia Hall', 'A beautiful story about love and good sense. Underrated compared to Pride and Prejudice.', 4, '2024-08-15T09:30:00', 10);
 
+INSERT INTO category (id, name, description) VALUES
+                                                 (1, 'Fiction', 'Novels and short stories from imagined worlds and characters'),
+                                                 (2, 'Science Fiction', 'Stories exploring future technology, space and alternate realities'),
+                                                 (3, 'Mystery & Thriller', 'Crime, detective and suspense stories full of twists'),
+                                                 (4, 'History', 'Non-fiction accounts of past events, people and civilizations'),
+                                                 (5, 'Programming', 'Books on software development, languages and engineering practices');
+
+INSERT INTO book_category (book_id, category_id) values (1, 1),
+                                                        (1, 2),
+                                                        (2, 2),
+                                                        (3, 2),
+                                                        (3, 4),
+                                                        (4, 4),
+                                                        (5, 4),
+                                                        (6, 4),
+                                                        (7, 4),
+                                                        (8, 4),
+                                                        (9, 4),
+                                                        (10, 4);
+
 -- Reset identity sequences so new inserts get IDs after seeded data
 ALTER TABLE authors ALTER COLUMN id RESTART WITH 6;
 ALTER TABLE books ALTER COLUMN id RESTART WITH 11;
 ALTER TABLE reviews ALTER COLUMN id RESTART WITH 16;
+ALTER TABLE category ALTER COLUMN id RESTART WITH 6;

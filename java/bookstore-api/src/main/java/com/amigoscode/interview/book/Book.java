@@ -1,16 +1,10 @@
 package com.amigoscode.interview.book;
 
 import com.amigoscode.interview.author.Author;
+import com.amigoscode.interview.category.Category;
 import com.amigoscode.interview.review.Review;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,7 +13,9 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "books")
@@ -52,4 +48,24 @@ public class Book {
     @JsonIgnoreProperties({"book"})
     private List<Review> reviews = new ArrayList<>();
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "book_category",
+            joinColumns = @JoinColumn(name = "book_id"),
+            inverseJoinColumns = @JoinColumn(name = "category_id"),
+            foreignKey = @ForeignKey(name = "fk_book_category_category",
+            foreignKeyDefinition =
+                    "FOREIGN KEY (category_id) REFERENCES category(id) ON DELETE CASCADE"))
+    @JsonIgnoreProperties({"books"})
+    private Set<Category> categories = new HashSet<>();
+
+    public void addCategory(Category c) {
+        categories.add(c);
+        c.getBooks().add(this);
+    }
+
+    public void removeCategory(Category c) {
+        if (categories.contains(c)) {
+            c.getBooks().remove(this);
+        }
+    }
 }

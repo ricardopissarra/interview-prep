@@ -1,5 +1,7 @@
-package com.amigoscode.interview.author;
+package com.amigoscode.interview.author.v1;
 
+import com.amigoscode.interview.author.Author;
+import com.amigoscode.interview.author.AuthorService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,11 +17,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/authors")
-public class AuthorController {
+public class AuthorControllerV1 {
 
     private final AuthorService authorService;
 
-    public AuthorController(AuthorService authorService) {
+    public AuthorControllerV1(AuthorService authorService) {
         this.authorService = authorService;
     }
 
